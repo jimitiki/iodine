@@ -25,7 +25,16 @@ pub fn main() !void {
     interpreter.screen[10][18] = true;
     const pixel_size: rl.Vector2 = .{ .x = scale_factor, .y = scale_factor };
 
+    var program: [0xe00]u8 = undefined;
+
+    const file = try std.fs.cwd().openFile("ibm-logo", .{ .mode = .read_only });
+    defer file.close();
+    var reader = file.reader(&program);
+    try reader.interface.fill((try file.stat()).size);
+    interpreter.load(&program);
+
     while (!rl.windowShouldClose()) {
+        try interpreter.execute();
         rl.beginDrawing();
         defer rl.endDrawing();
 

@@ -13,4 +13,8 @@ pub const Interpreter = struct {
     pub fn init() Interpreter {
         return Interpreter{};
     }
+
+    pub fn load(self: *Interpreter, program: []const u8) void {
+        @memcpy(self.ram[0x200..], program);
+    }
 };
