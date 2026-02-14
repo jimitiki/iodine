@@ -1,8 +1,16 @@
 const std = @import("std");
 const rl = @import("raylib");
+const gui = @import("raygui");
 const iodine = @import("iodine");
 
 const Interpreter = iodine.Interpreter;
+
+const Control = enum {
+    play,
+    pause,
+    step,
+    stop,
+};
 
 pub fn main() !void {
     const offsetx = 320;
@@ -24,14 +32,39 @@ pub fn main() !void {
     var reader = file.reader(&program);
     try reader.interface.fill((try file.stat()).size);
     interpreter.load(&program);
+    var paused = true;
+
+    // var show_message = false;
 
     while (!rl.windowShouldClose()) {
-        try interpreter.execute();
+        if (!paused) {
+            try interpreter.execute();
+        }
         rl.beginDrawing();
         defer rl.endDrawing();
 
         rl.clearBackground(.white);
+        _ = gui.panel(.{ .x = 0, .y = 0, .height = 320, .width = 320 }, null);
+        _ = gui.panel(.{ .x = 0, .y = 320, .height = 320, .width = 1280 }, null);
+        _ = gui.panel(.{ .x = 960, .y = 0, .height = 320, .width = 320 }, null);
         drawScreen(interpreter, offsetx, 0, scale_factor);
+
+        if (drawCtrlBtns(paused, 0, 0)) |control| {
+            switch (control) {
+                .play => {
+                    paused = false;
+                },
+                .pause => {
+                    paused = true;
+                },
+                .stop => {
+                    break;
+                },
+                .step => {
+                    try interpreter.execute();
+                },
+            }
+        }
     }
 }
 
@@ -56,4 +89,42 @@ fn drawScreen(interpreter: Interpreter, offsetx: u16, offsety: u16, scale_factor
             }
         }
     }
+}
+
+fn drawCtrlBtns(paused: bool, offsetx: u16, offsety: u16) ?Control {
+    _ = offsetx;
+    _ = offsety;
+    var control: ?Control = null;
+    if (paused) {
+        if (gui.button(
+            .{ .x = 0, .y = 0, .width = 32, .height = 32 },
+            gui.iconText(@intFromEnum(gui.IconName.player_play), ""),
+        )) {
+            control = .play;
+        }
+        if (gui.button(
+            .{ .x = 0 + 32, .y = 0, .width = 32, .height = 32 },
+            gui.iconText(@intFromEnum(gui.IconName.arrow_right), ""),
+        )) {
+            control = .step;
+        }
+    } else {
+        if (gui.button(
+            .{ .x = 0, .y = 0, .width = 32, .height = 32 },
+            gui.iconText(@intFromEnum(gui.IconName.player_pause), ""),
+        )) {
+            control = .pause;
+        }
+        _ = gui.button(
+            .{ .x = 0 + 32, .y = 0, .width = 32, .height = 32 },
+            gui.iconText(@intFromEnum(gui.IconName.arrow_right), ""),
+        );
+    }
+    if (gui.button(
+        .{ .x = 0 + 64, .y = 0, .width = 32, .height = 32 },
+        gui.iconText(@intFromEnum(gui.IconName.player_stop), ""),
+    )) {
+        control = .stop;
+    }
+    return control;
 }
