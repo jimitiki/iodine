@@ -13,10 +13,14 @@ const Control = enum {
 };
 
 pub fn main() !void {
+    var seed: u64 = undefined;
+    try std.posix.getrandom(std.mem.asBytes(&seed));
+    var prng = std.Random.DefaultPrng.init(seed);
+    var interpreter = iodine.Interpreter.init(prng.random());
+
     const offsetx = 320;
     const offsety = 160;
     const scale_factor = 10;
-    var interpreter = iodine.Interpreter.init();
 
     rl.initWindow(
         interpreter.screen[0].len * scale_factor + offsetx * 2,
