@@ -38,7 +38,7 @@ pub fn main() !void {
 
     while (!rl.windowShouldClose()) {
         if (!paused) {
-            try interpreter.execute();
+            _ = try interpreter.execute();
         }
         rl.beginDrawing();
         defer rl.endDrawing();
@@ -61,7 +61,7 @@ pub fn main() !void {
                     break;
                 },
                 .step => {
-                    try interpreter.execute();
+                    _ = try interpreter.execute();
                 },
             }
         }
