@@ -394,4 +394,13 @@ pub const Interpreter = struct {
             },
         };
     }
+
+    pub fn dec_timers(self: *Interpreter) void {
+        if (self.registers.delay > 0) {
+            self.registers.delay -= 1;
+        }
+        if (self.registers.sound > 0) {
+            self.registers.delay -= 1;
+        }
+    }
 };

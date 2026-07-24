@@ -1,3 +1,6 @@
+@cImport({
+    @cDefine("SUPPORT_CUSTOM_FRAME_CONTROL", {});
+});
 const std = @import("std");
 const rl = @import("raylib");
 const gui = @import("raygui");
@@ -28,7 +31,6 @@ pub fn main() !void {
         "Cobalt",
     );
     defer rl.closeWindow();
-    rl.setTargetFPS(60);
 
     var program: [0xe00]u8 = undefined;
     const file = try std.fs.cwd().openFile("programs/ibm-logo", .{ .mode = .read_only });
@@ -38,7 +40,8 @@ pub fn main() !void {
     interpreter.load(&program);
     var paused = true;
 
-    // var show_message = false;
+    const inst_target: f64 = 1 / 700;
+    const timer_target: f64 = 1 / 60;
 
     while (!rl.windowShouldClose()) {
         if (!paused) {
@@ -132,3 +135,67 @@ fn drawCtrlBtns(paused: bool, offsetx: u16, offsety: u16) ?Control {
     }
     return control;
 }
+
+// fn instructionToStringZ(inst: Instruction) [15:0]u8 {
+//     var buf: [15]u8 = undefined;
+//     const op: [4]u8 = undefined;
+//     const operand1: ?[3]u8 = undefined;
+//     const operand2: ?[3]u8 = undefined;
+//     const operand3: ?[2]u8 = undefined;
+
+//     op, operand1, operand2, operand3 = switch (inst.op) {
+//         .sys => .{ "SYS ", null, null, null },
+//         .ret => .{ "RET ", null, null, null },
+//         .call => .{ "CALL", inst.operands.addr, null, null },
+//         .jump => .{ "JMP ", inst.operands.addr, null, null },
+//         .jump_offset => .{ "JMP", "V0 ", inst.operands.addr, null },
+//         .clear => .{ "CLS", null, null, null },
+//         .draw => .{ "DRW", inst.operands.,
+//         .skip_eq_b, .skip_eq_r => "SE",
+//         .skip_ne_b, .skip_ne_r => "SNE",
+//         .skip_key_pressed => "SKP",
+//         .skip_key_notpressed => "SKNP",
+//         .bwor => "OR",
+//         .bwand => "AND",
+//         .bwxor => "XOR",
+//         .add_b, .add_i, .add_r => "ADD",
+//         .subtract => "SUB",
+//         .subtract_inv => "SUBN",
+//         .shift_right => "SHR",
+//         .shift_left => "SHL",
+//         .random => "RND",
+//     };
+//     if (operand3) |operand| {
+//         return std.fmt.bufPrintZ(buf, "{} {}, {}, {}", .{ op, operand1.?, operand2.?, operand });
+//     } else if (operand2) |operand| {
+//         return std.fmt.bufPrintZ(buf, "{} {}, {}", .{ op, operand1.?, operand });
+//     } else if (operand1) |operand| {
+//         return std.fmt.bufPrintZ(buf, "{} {}", .{ op, operand });
+//     } else {
+//         return std.fmt.bufPrintZ(buf, "{}", .{op});
+//     }
+// }
+// pub fn opCode(self: Instruction) [4]u8 {
+//     return switch (self.op) {
+//         .sys => "SYS",
+//         .ret => "RET",
+//         .call => "CALL",
+//         .jump, .jump_offset => "JMP",
+//         .clear => "CLS",
+//         .draw => "DRW",
+//         .skip_eq_b, .skip_eq_r => "SE",
+//         .skip_ne_b, .skip_ne_r => "SNE",
+//         .skip_key_pressed => "SKP",
+//         .skip_key_notpressed => "SKNP",
+//         .bwor => "OR",
+//         .bwand => "AND",
+//         .bwxor => "XOR",
+//         .add_b, .add_i, .add_r => "ADD",
+//         .subtract => "SUB",
+//         .subtract_inv => "SUBN",
+//         .shift_right => "SHR",
+//         .shift_left => "SHL",
+//         .random => "RND",
+//         else => "LD",
+//     };
+// }
